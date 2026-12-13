@@ -13,22 +13,8 @@ lemmatizer = WordNetLemmatizer()
 
 
 def clean_text(text):
-
-    text = text.lower()
-
-    text = text.translate(str.maketrans("", "", string.punctuation))
-
-    text = re.sub(r"\d+", "", text)
-
     text = re.sub(r"\s+", " ", text)
-
-    words = text.split()
-
-    words = [word for word in words if word not in stop_words]
-
-    words = [lemmatizer.lemmatize(word) for word in words]
-
-    return " ".join(words)
+    return text.strip()
 
 
 def extract_degree(text):
