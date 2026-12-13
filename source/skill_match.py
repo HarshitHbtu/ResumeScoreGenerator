@@ -1,6 +1,5 @@
 import re
 
-
 SKILL_MAP = {
     "python": ["python"],
     "java": ["java"],
