@@ -1,6 +1,6 @@
 import re
 
-# Skill Synonyms
+
 SKILL_MAP = {
     "python": ["python"],
     "java": ["java"],
