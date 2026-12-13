@@ -8,13 +8,14 @@ from source.parser import extract_resume_text
 from source.preprocessing import clean_text, extract_degree, has_portfolio
 from source.skill_match import skill_matching
 from source.ats_score import calculate_ats_score
+
+st.set_page_config(page_title="Resume ATS Score", layout="wide")
+
 @st.cache_resource
 def load_model():
     return SentenceTransformer('all-MiniLM-L6-v2')
 
 model = load_model()
-
-st.set_page_config(page_title="Resume ATS Score", layout="wide")
 
 st.title("📄 Resume ATS Score Checker")
 
@@ -54,17 +55,14 @@ if st.button("Analyze Resume", type="primary"):
     clean_resume = clean_text(resume_text)
     clean_jd = clean_text(jd_text)
 
-    # TF-IDF Vectorization & Rescaled Cosine Similarity
    # Semantic Similarity using Sentence Transformers
     emb_resume = model.encode(clean_resume, convert_to_tensor=True)
     emb_jd = model.encode(clean_jd, convert_to_tensor=True)
 
     raw_cosine = float(util.cos_sim(emb_resume, emb_jd)[0][0])
-    cosine_score = max(0.0, min(raw_cosine * 100, 100.0))
 
-    # Non-linear Scaling using Square Root
-    cosine_score = np.sqrt(raw_cosine) * 100
-    cosine_score = min(cosine_score, 100)
+    # Non-linear Scaling using Square Root (safe from negative/NaN values)
+    cosine_score = np.sqrt(max(0.0, min(raw_cosine, 1.0))) * 100
 
     # Expanded Skill List
     skill_list = [
@@ -76,16 +74,16 @@ if st.button("Analyze Resume", type="primary"):
     ]
 
     (
-        resume_skills,
-        jd_skills,
-        matched,
-        missing,
-        skill_percentage
-    ) = skill_matching(
-        clean_resume,
-        clean_jd,
-        skill_list
-    )
+    resume_skills,
+    jd_skills,
+    matched,
+    missing,
+    skill_percentage
+) = skill_matching(
+    resume_text,
+    jd_text,
+    skill_list
+)
 
     resume_degree = extract_degree(resume_text)
     jd_degree = extract_degree(jd_text)
